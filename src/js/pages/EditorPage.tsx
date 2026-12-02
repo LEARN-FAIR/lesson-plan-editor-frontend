@@ -1,11 +1,12 @@
 import React, {useEffect, useState} from 'react';
-import {useNavigate, useParams} from 'react-router-dom';
+import {useLocation, useNavigate, useParams} from 'react-router-dom';
 import {Download, GitBranch, GitCommitHorizontal, RefreshCw, TriangleAlert, X} from 'lucide-react';
 import {useRepositories} from '../services/githubRepoQueryHooks';
 import {useFileContent} from '../services/githubQueryHooks';
 import {exportMarkdownFile, getCurrentFilename} from '../services/markdownService';
 import {MarkdownParseError, parseMarkdown, serializeMarkdown} from '../utils/markdownUtils';
 import {constructLessonPath} from '../utils/urlUtils';
+import {createBlankDocument, type NewLessonState} from '../utils/newLessonPlan';
 import logger from '../utils/logger';
 import type {FairMarkdownDocument} from '../types';
 import UserMenu from '../components/navigation/UserMenu';
@@ -25,6 +26,10 @@ import {
 
 const EditorPage: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    // Set when arriving from "Create new lesson plan": the file does not exist on GitHub yet.
+    const newLessonTitle = (location.state as NewLessonState | null)?.newLesson?.title;
+    const isNewLesson = newLessonTitle !== undefined;
     const [document, setDocument] = useState<FairMarkdownDocument>();
     const [markdownContent, setMarkdownContent] = useState<string>('');
     const [commitOpen, setCommitOpen] = useState<boolean>(false);
@@ -51,8 +56,18 @@ const EditorPage: React.FC = () => {
         repo || '',
         fullLessonPath,
         branch || '',
-        {enabled: !!owner && !!repo && !!branch && !!fullLessonPath},
+        {enabled: !!owner && !!repo && !!branch && !!fullLessonPath && !isNewLesson},
     );
+
+    // Seed a blank document for a new lesson plan. The baseline is empty so the
+    // whole file counts as an uncommitted change and shows up in the commit diff.
+    useEffect(() => {
+        if (!isNewLesson || newLessonTitle === undefined) return;
+        const blank = createBlankDocument(newLessonTitle);
+        setDocument((prev) => prev ?? blank);
+        setMarkdownContent((prev) => prev || serializeMarkdown(blank));
+        setBaselineContent((prev) => prev ?? '');
+    }, [isNewLesson, newLessonTitle]);
 
     useEffect(() => {
         if (fileContent !== undefined) {
@@ -145,11 +160,11 @@ const EditorPage: React.FC = () => {
         );
     }
 
-    if (isLoadingFileContent || fileContent === undefined || document === undefined) {
+    if (document === undefined || (!isNewLesson && (isLoadingFileContent || fileContent === undefined))) {
         return <PageSpinner />;
     }
 
-    const originalGithubContent = fileContent || '';
+    const originalGithubContent = isNewLesson ? '' : fileContent || '';
 
     const handleDocumentChange = (updatedDocument: Partial<FairMarkdownDocument>) => {
         const newDocument = {...document, ...updatedDocument};

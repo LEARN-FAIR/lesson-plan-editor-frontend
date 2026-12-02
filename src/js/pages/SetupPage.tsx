@@ -1,12 +1,13 @@
 import React from 'react';
 import {useNavigate} from 'react-router-dom';
 import {generateLessonPlanUrl} from '../utils/urlUtils';
+import type {NewLessonState} from '../utils/newLessonPlan';
 import logger from '../utils/logger';
 import type {Repository} from '../types/github';
 import type {LessonPlan} from '../types/lessonPlan';
 import {useRepositories} from '../services/githubRepoQueryHooks';
 import UserMenu from '../components/navigation/UserMenu';
-import SetupStepper from '../components/SetupStepper';
+import StartScreen from '../components/start/StartScreen';
 import {Alert, AlertTitle} from '../components/ui/alert';
 import {Spinner} from '../components/ui/spinner';
 
@@ -18,10 +19,15 @@ const SetupPage: React.FC = () => {
     const loading = isLoadingRepos;
     const error = reposError ? (reposError as Error).message : null;
 
-    const handleSetupComplete = (repo: Repository, lessonPlan: LessonPlan, branch?: string) => {
+    const handleSetupComplete = (
+        repo: Repository,
+        lessonPlan: LessonPlan,
+        branch: string,
+        newLessonTitle?: string,
+    ) => {
         const url = generateLessonPlanUrl(repo, lessonPlan, branch);
         logger.log('Navigating to editor with URL:', url);
-        navigate(url);
+        navigate(url, newLessonTitle ? {state: {newLesson: {title: newLessonTitle}} satisfies NewLessonState} : undefined);
     };
 
     return (
@@ -47,7 +53,7 @@ const SetupPage: React.FC = () => {
                         </Alert>
                     </div>
                 ) : (
-                    <SetupStepper onComplete={handleSetupComplete} />
+                    <StartScreen onOpen={handleSetupComplete} />
                 )}
             </div>
         </div>

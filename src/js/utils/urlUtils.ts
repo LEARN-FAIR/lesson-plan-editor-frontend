@@ -48,3 +48,14 @@ export const generateLessonPlanUrl = (repo: Repository, lessonPlan: LessonPlan, 
 export const constructLessonPath = (category: string | undefined, lesson: string): string => {
     return category ? `_lesson-plans/${category}/topics/${lesson}` : `_lesson-plans/${lesson}`;
 };
+
+/**
+ * Turns a lesson plan title into a filename slug (without extension).
+ */
+export const slugifyTitle = (title: string): string =>
+    title
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');

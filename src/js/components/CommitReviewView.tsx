@@ -151,6 +151,7 @@ const CommitReviewView: React.FC<CommitReviewViewProps> = ({
             onCommitted?.();
 
             queryClient.invalidateQueries({queryKey: ['fileContent']});
+            queryClient.invalidateQueries({queryKey: ['lessonPlans']});
             queryClient.invalidateQueries({queryKey: ['hasCommitsOnBranch']});
             setTimeout(async () => {
                 queryClient.removeQueries({queryKey: ['fileContent', owner, repoName, filePath, branchName]});
