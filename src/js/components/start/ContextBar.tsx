@@ -23,12 +23,12 @@ const FieldLabel: React.FC<React.PropsWithChildren<{htmlFor?: string}>> = ({html
 );
 
 const RepoLabel: React.FC<{repo: Repository}> = ({repo}) => (
-    <span className="flex items-center gap-2">
-        <Avatar className="h-[22px] w-[22px]">
+    <span className="flex min-w-0 items-center gap-2">
+        <Avatar className="h-[22px] w-[22px] shrink-0">
             <AvatarImage src={repo.owner.avatar_url} alt={repo.owner.login} />
             <AvatarFallback className="bg-zinc-200 text-[10px]">{initialsOf(repo.owner.login)}</AvatarFallback>
         </Avatar>
-        <span className="text-sm font-medium text-zinc-900">{repo.full_name}</span>
+        <span className="truncate text-sm font-medium text-zinc-900">{repo.full_name}</span>
     </span>
 );
 
@@ -61,7 +61,7 @@ const ContextBar: React.FC<ContextBarProps> = ({
 
     return (
         <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
-            <div className="flex w-full flex-col gap-1.5 sm:w-[300px]">
+            <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-1">
                 <FieldLabel htmlFor="start-repo">Repository</FieldLabel>
                 <div>
                 <Select
@@ -71,14 +71,14 @@ const ContextBar: React.FC<ContextBarProps> = ({
                         if (repo) onRepositoryChange(repo);
                     }}
                 >
-                    <SelectTrigger id="start-repo" className={cn('h-11 w-full', ring('repository'))}>
+                    <SelectTrigger id="start-repo" className={cn('h-11 w-full min-w-0', ring('repository'))}>
                         {repository ? (
                             <RepoLabel repo={repository} />
                         ) : (
                             <SelectValue placeholder="Select a repository" />
                         )}
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent alignItemWithTrigger={false} className="w-auto min-w-(--anchor-width) max-w-[min(36rem,calc(100vw-2rem))]">
                         {repositories.map((repo) => (
                             <SelectItem key={repo.id} value={String(repo.id)}>
                                 <RepoLabel repo={repo} />
@@ -89,7 +89,7 @@ const ContextBar: React.FC<ContextBarProps> = ({
                 </div>
             </div>
 
-            <div className="flex w-full flex-col gap-1.5 sm:w-[300px]">
+            <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-1">
                 <FieldLabel htmlFor="start-branch">Branch</FieldLabel>
                 <DropdownMenu>
                     <DropdownMenuTrigger
