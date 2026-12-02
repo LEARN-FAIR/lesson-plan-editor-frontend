@@ -124,7 +124,7 @@ const BranchSelector: React.FC<BranchSelectorProps> = ({onBranchSelected, reposi
             setIsAppInstallDialogOpen(true);
             return;
         }
-        setSourceBranch(selectedBranch || repo.default_branch || '');
+        setSourceBranch('');
         setNewBranchName('');
         setCreateError(null);
         setIsCreateDialogOpen(true);
@@ -137,6 +137,10 @@ const BranchSelector: React.FC<BranchSelectorProps> = ({onBranchSelected, reposi
         }
         if (!/^[\w.-]+$/.test(newBranchName)) {
             setCreateError('Branch name can only contain letters, numbers, hyphens, underscores, and periods');
+            return;
+        }
+        if (!sourceBranch) {
+            setCreateError('Select a source branch');
             return;
         }
         if (branches.some((b: Branch) => b.name === newBranchName)) {
@@ -155,7 +159,7 @@ const BranchSelector: React.FC<BranchSelectorProps> = ({onBranchSelected, reposi
                 return;
             }
             if (repository) {
-                await apiAdapter.createBranch(repository.owner.login, repository.name, newBranchName, sourceBranch || selectedBranch);
+                await apiAdapter.createBranch(repository.owner.login, repository.name, newBranchName, sourceBranch);
                 // Prevent the auto-init effect from overriding the new selection.
                 branchInitializedRef.current = true;
                 await queryClient.invalidateQueries({queryKey: ['branches', repository.owner.login, repository.name]});
@@ -267,7 +271,7 @@ const BranchSelector: React.FC<BranchSelectorProps> = ({onBranchSelected, reposi
                             <Button variant="secondary" onClick={() => setIsCreateDialogOpen(false)}>
                                 Cancel
                             </Button>
-                            <Button onClick={handleCreateBranch} disabled={creatingBranch || !newBranchName}>
+                            <Button onClick={handleCreateBranch} disabled={creatingBranch || !newBranchName || !sourceBranch}>
                                 {creatingBranch ? <Spinner size={16} className="text-white" /> : null}
                                 Create
                             </Button>
