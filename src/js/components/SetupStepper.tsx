@@ -391,7 +391,16 @@ const SetupStepper: React.FC<SetupStepperProps> = ({onComplete}) => {
                                                             )}
                                                         </div>
 
-                                                        {filterLessonPlans(lessonPlans).length === 0 && (
+                                                        {lessonPlans.length === 0 && !lessonPlanError && (
+                                                            <Alert variant="info" className="mt-2">
+                                                                No lesson plans found on branch "{selectedBranch}". The
+                                                                branch has no <code>_lesson-plans</code> folder with
+                                                                lesson plans. If it was created before the lesson plans
+                                                                were flattened, merge the latest <code>main</code> into
+                                                                it, or create a new branch from <code>main</code>.
+                                                            </Alert>
+                                                        )}
+                                                        {lessonPlans.length > 0 && filterLessonPlans(lessonPlans).length === 0 && (
                                                             <Alert variant="info" className="mt-2">
                                                                 No lesson plans found matching your search.
                                                             </Alert>
