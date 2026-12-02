@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
-import {FileText, GitFork, Lock, Plus} from 'lucide-react';
+import {FileText, GitBranch, GitFork, Lock, Plus} from 'lucide-react';
 import type {Branch, Repository} from '../../types/github';
 import type {LessonPlan} from '../../types/lessonPlan';
 import {useBranches, useRepositories} from '../../services/githubRepoQueryHooks';
@@ -57,12 +57,12 @@ const StartScreen: React.FC<StartScreenProps> = ({onOpen}) => {
         saveWorkspace(next);
     };
 
-    // Keep the remembered branch if it still exists, otherwise fall back to the first editable one.
+    // Forget a remembered branch that no longer exists. Never pick one for the user.
     useEffect(() => {
         if (!repository || loadingBranches || branchError) return;
-        if (workspace.branch && editableBranches.includes(workspace.branch)) return;
-        const fallback = editableBranches[0];
-        if (fallback !== workspace.branch) update({repo: workspace.repo, branch: fallback});
+        if (workspace.branch && !editableBranches.includes(workspace.branch)) {
+            update({repo: workspace.repo});
+        }
     }, [repository, loadingBranches, branchError, editableBranches, workspace.branch, workspace.repo]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const branch = workspace.branch && editableBranches.includes(workspace.branch) ? workspace.branch : null;
@@ -135,6 +135,14 @@ const StartScreen: React.FC<StartScreenProps> = ({onOpen}) => {
         );
     } else if (branchError) {
         body = <Alert variant="error">Error loading branches: {(branchError as Error).message}</Alert>;
+    } else if (!branch && editableBranches.length > 0) {
+        body = (
+            <EmptyCard
+                icon={<GitBranch className="h-7 w-7 text-zinc-400" strokeWidth={1.5} />}
+                title="Choose a branch"
+                text="Pick the branch you want to work on from the Branch menu. Your lesson plans load from it, and your commits go to it."
+            />
+        );
     } else if (!branch) {
         body = (
             <EmptyCard
