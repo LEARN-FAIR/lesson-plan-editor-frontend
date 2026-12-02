@@ -2,7 +2,6 @@ import React from 'react';
 import {Check, ChevronDown, GitBranch, Lock, Plus} from 'lucide-react';
 import type {Repository} from '../../types/github';
 import {Avatar, AvatarFallback, AvatarImage} from '../ui/avatar';
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '../ui/select';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -21,6 +20,9 @@ const FieldLabel: React.FC<React.PropsWithChildren<{htmlFor?: string}>> = ({html
         {children}
     </label>
 );
+
+const TRIGGER_CLASS =
+    'flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60';
 
 const RepoLabel: React.FC<{repo: Repository}> = ({repo}) => (
     <span className="flex min-w-0 items-center gap-2">
@@ -63,30 +65,28 @@ const ContextBar: React.FC<ContextBarProps> = ({
         <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
             <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-1">
                 <FieldLabel htmlFor="start-repo">Repository</FieldLabel>
-                <div>
-                <Select
-                    value={repository ? String(repository.id) : ''}
-                    onValueChange={(id) => {
-                        const repo = repositories.find((r) => String(r.id) === id);
-                        if (repo) onRepositoryChange(repo);
-                    }}
-                >
-                    <SelectTrigger id="start-repo" className={cn('h-11 w-full min-w-0', ring('repository'))}>
+                <DropdownMenu>
+                    <DropdownMenuTrigger id="start-repo" className={cn(TRIGGER_CLASS, ring('repository'))}>
                         {repository ? (
                             <RepoLabel repo={repository} />
                         ) : (
-                            <SelectValue placeholder="Select a repository" />
+                            <span className="flex-1 font-normal text-muted-foreground">Select a repository</span>
                         )}
-                    </SelectTrigger>
-                    <SelectContent alignItemWithTrigger={false} className="w-auto min-w-(--anchor-width) max-w-[min(36rem,calc(100vw-2rem))]">
+                        <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-auto min-w-(--anchor-width) max-w-[min(36rem,calc(100vw-2rem))] p-1.5">
                         {repositories.map((repo) => (
-                            <SelectItem key={repo.id} value={String(repo.id)}>
+                            <DropdownMenuItem
+                                key={repo.id}
+                                onClick={() => onRepositoryChange(repo)}
+                                className={cn('gap-2.5 px-3 py-2.5', repo.id === repository?.id && 'bg-teal-surface')}
+                            >
                                 <RepoLabel repo={repo} />
-                            </SelectItem>
+                                {repo.id === repository?.id && <Check className="ml-auto h-4 w-4 shrink-0 text-teal" />}
+                            </DropdownMenuItem>
                         ))}
-                    </SelectContent>
-                </Select>
-                </div>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
 
             <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-1">
@@ -96,7 +96,7 @@ const ContextBar: React.FC<ContextBarProps> = ({
                         id="start-branch"
                         disabled={!repository}
                         className={cn(
-                            'flex h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60',
+                            TRIGGER_CLASS,
                             ring('branch'),
                         )}
                     >

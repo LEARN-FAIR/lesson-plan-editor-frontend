@@ -139,7 +139,7 @@ const NewBranchDialog: React.FC<NewBranchDialogProps> = ({
                         <div className="min-w-0">
                             <Label className="mb-1.5 block">Create from</Label>
                             <Select value={source} onValueChange={(v) => v && setSource(v)}>
-                                <SelectTrigger className="h-11 w-full min-w-0">
+                                <SelectTrigger className="h-11 w-full min-w-0 rounded-lg border-input bg-background text-sm font-medium hover:bg-accent">
                                     <span className="flex items-center gap-2">
                                         <GitBranch className="h-4 w-4 text-muted-foreground" />
                                         <SelectValue placeholder="Select a source branch" />

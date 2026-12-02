@@ -155,7 +155,7 @@ const LessonPlanList: React.FC<LessonPlanListProps> = ({plans, branch, onOpen, o
                             )}
                         </div>
                         <Select value={sort} onValueChange={(v) => v && setSort(v as SortKey)}>
-                            <SelectTrigger className="h-10 w-[170px]" aria-label="Sort lesson plans">
+                            <SelectTrigger className="h-10 w-[170px] rounded-lg border-input bg-background text-sm font-medium hover:bg-accent" aria-label="Sort lesson plans">
                                 <span className="text-muted-foreground">Sort</span>
                                 <SelectValue>{(v: string) => SORT_LABELS[v as SortKey] ?? v}</SelectValue>
                             </SelectTrigger>
