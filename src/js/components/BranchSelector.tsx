@@ -155,7 +155,14 @@ const BranchSelector: React.FC<BranchSelectorProps> = ({onBranchSelected, reposi
                 return;
             }
             if (repository) {
-                await apiAdapter.createBranch(repository.owner.login, repository.name, newBranchName, selectedBranch);
+                await apiAdapter.createBranch(repository.owner.login, repository.name, newBranchName, sourceBranch || selectedBranch);
+                // Prevent the auto-init effect from overriding the new selection.
+                branchInitializedRef.current = true;
+                await queryClient.invalidateQueries({queryKey: ['branches', repository.owner.login, repository.name]});
+                setSelectedBranch(newBranchName);
+                onBranchSelected(newBranchName);
+                setIsCreateDialogOpen(false);
+                setNewBranchName('');
             }
         } catch (err) {
             logger.error('Error creating branch:', err);
