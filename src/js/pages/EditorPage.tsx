@@ -40,6 +40,8 @@ const EditorPage: React.FC = () => {
 
     const params = useParams<{owner: string; repo: string; branch: string; category?: string; lesson: string}>();
     const {owner, repo, branch, category, lesson} = params;
+    // Back to the lesson list of this repository and branch, independent of local storage.
+    const startUrl = `/?${new URLSearchParams({repo: `${owner}/${repo}`, branch: branch ?? ''}).toString()}`;
     const fullLessonPath = lesson ? constructLessonPath(category, lesson) : '';
 
     const {repositories = []} = useRepositories();
@@ -149,7 +151,7 @@ const EditorPage: React.FC = () => {
                         </div>
                     </Alert>
                     <div className="mt-6 flex gap-3">
-                        <Button variant="secondary" onClick={() => navigate('/')}>Back to lesson selection</Button>
+                        <Button variant="secondary" onClick={() => navigate(startUrl)}>Back to lesson selection</Button>
                         <Button variant="outline" onClick={() => refetchFileContent()}>
                             <RefreshCw className="h-4 w-4" />
                             Try again
@@ -187,7 +189,7 @@ const EditorPage: React.FC = () => {
         if (hasUnsavedChanges) {
             setLeaveOpen(true);
         } else {
-            navigate('/');
+            navigate(startUrl);
         }
     };
 
@@ -288,7 +290,7 @@ const EditorPage: React.FC = () => {
                             variant="destructive"
                             onClick={() => {
                                 setLeaveOpen(false);
-                                navigate('/');
+                                navigate(startUrl);
                             }}
                         >
                             Leave without committing

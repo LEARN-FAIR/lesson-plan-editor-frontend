@@ -14,12 +14,13 @@ const SORT_LABELS: Record<SortKey, string> = {number: 'Number', title: 'Title', 
 interface LessonPlanListProps {
     plans: LessonPlan[];
     branch: string;
+    query: string;
+    onQueryChange: (query: string) => void;
     onOpen: (plan: LessonPlan) => void;
     onCreate: (title: string) => void;
 }
 
-const LessonPlanList: React.FC<LessonPlanListProps> = ({plans, branch, onOpen, onCreate}) => {
-    const [query, setQuery] = useState('');
+const LessonPlanList: React.FC<LessonPlanListProps> = ({plans, branch, query, onQueryChange, onOpen, onCreate}) => {
     const [sort, setSort] = useState<SortKey>('number');
     const [creating, setCreating] = useState(false);
     const [newTitle, setNewTitle] = useState('');
@@ -138,7 +139,7 @@ const LessonPlanList: React.FC<LessonPlanListProps> = ({plans, branch, onOpen, o
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                onChange={(e) => onQueryChange(e.target.value)}
                                 placeholder="Search by title, number or filename"
                                 aria-label="Search lesson plans"
                                 className="h-10 pl-9 pr-9"
@@ -146,7 +147,7 @@ const LessonPlanList: React.FC<LessonPlanListProps> = ({plans, branch, onOpen, o
                             {query && (
                                 <button
                                     type="button"
-                                    onClick={() => setQuery('')}
+                                    onClick={() => onQueryChange('')}
                                     aria-label="Clear search"
                                     className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer appearance-none items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground hover:bg-accent"
                                 >

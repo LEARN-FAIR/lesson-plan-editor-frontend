@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
+import {useSearchParams} from 'react-router-dom';
 import {useQueryClient} from '@tanstack/react-query';
 import {FileText, GitBranch, GitFork, Lock, Plus} from 'lucide-react';
 import type {Branch, Repository} from '../../types/github';
@@ -37,7 +38,13 @@ const StartScreen: React.FC<StartScreenProps> = ({onOpen}) => {
     const queryClient = useQueryClient();
     const {repositories} = useRepositories();
 
-    const [workspace, setWorkspace] = useState(loadWorkspace);
+    // The URL is the source of truth (`/?repo=owner/name&branch=x&q=text`), so the browser's
+    // Back and Forward buttons step through repository and branch choices.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const repoParam = searchParams.get('repo');
+    const branchParam = searchParams.get('branch');
+    const query = searchParams.get('q') ?? '';
+    const workspace = {repo: repoParam ?? undefined, branch: branchParam ?? undefined};
     const [branchDialogOpen, setBranchDialogOpen] = useState(false);
 
     const repository = useMemo(
@@ -52,18 +59,32 @@ const StartScreen: React.FC<StartScreenProps> = ({onOpen}) => {
     const branchNames = useMemo(() => branchData.map((b: Branch) => b.name), [branchData]);
     const editableBranches = useMemo(() => branchNames.filter((b) => b !== 'main'), [branchNames]);
 
-    const update = (next: {repo?: string; branch?: string}) => {
-        setWorkspace(next);
-        saveWorkspace(next);
+    const go = (next: {repo?: string; branch?: string}, replace = false) => {
+        const params = new URLSearchParams();
+        if (next.repo) params.set('repo', next.repo);
+        if (next.branch) params.set('branch', next.branch);
+        setSearchParams(params, {replace});
     };
 
-    // Forget a remembered branch that no longer exists. Never pick one for the user.
+    // A bare `/` restores the last repository and branch. Replace the entry so Back does not bounce.
+    useEffect(() => {
+        if (repoParam) return;
+        const remembered = loadWorkspace();
+        if (remembered.repo) go(remembered, true);
+    }, [repoParam]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Remember whatever the URL says, including links opened from someone else.
+    useEffect(() => {
+        if (repoParam) saveWorkspace({repo: repoParam, branch: branchParam ?? undefined});
+    }, [repoParam, branchParam]);
+
+    // Drop a branch that no longer exists. Never pick one for the user.
     useEffect(() => {
         if (!repository || loadingBranches || branchError) return;
-        if (workspace.branch && !editableBranches.includes(workspace.branch)) {
-            update({repo: workspace.repo});
+        if (branchParam && !editableBranches.includes(branchParam)) {
+            go({repo: repository.full_name}, true);
         }
-    }, [repository, loadingBranches, branchError, editableBranches, workspace.branch, workspace.repo]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [repository, loadingBranches, branchError, editableBranches, branchParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const branch = workspace.branch && editableBranches.includes(workspace.branch) ? workspace.branch : null;
 
@@ -81,8 +102,14 @@ const StartScreen: React.FC<StartScreenProps> = ({onOpen}) => {
             .slice(0, 2);
     }, [repository, branch, lessonPlans]);
 
-    const handleRepositoryChange = (repo: Repository) => update({repo: repo.full_name});
-    const handleBranchChange = (name: string) => update({repo: workspace.repo, branch: name});
+    const handleRepositoryChange = (repo: Repository) => go({repo: repo.full_name});
+    const handleBranchChange = (name: string) => go({repo: repoParam ?? undefined, branch: name});
+    const handleQueryChange = (value: string) => {
+        const params = new URLSearchParams(searchParams);
+        if (value) params.set('q', value);
+        else params.delete('q');
+        setSearchParams(params, {replace: true});
+    };
 
     const handleFork = () => {
         window.open('https://github.com/elixir-europe-training/ELIXIR-TrP-FAIR-Converge/fork', '_blank');
@@ -168,7 +195,14 @@ const StartScreen: React.FC<StartScreenProps> = ({onOpen}) => {
         body = (
             <>
                 <RecentPlans entries={recents} onOpen={handleOpen} />
-                <LessonPlanList plans={lessonPlans} branch={branch} onOpen={handleOpen} onCreate={handleCreate} />
+                <LessonPlanList
+                    plans={lessonPlans}
+                    branch={branch}
+                    query={query}
+                    onQueryChange={handleQueryChange}
+                    onOpen={handleOpen}
+                    onCreate={handleCreate}
+                />
             </>
         );
     }
